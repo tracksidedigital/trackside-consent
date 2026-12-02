@@ -2,8 +2,7 @@
 /**
  * Plugin Name:       Trackside Consent
  * Description:       Lightweight cookie consent banner with Google Consent Mode v2. No settings screen; configure with the tsc_config filter.
- * Version:           1.3.0
- * Update URI:        https://github.com/tracksidedigital/trackside-consent
+ * Version:           1.2.0
  * Author:            Trackside Digital Ltd
  * Author URI:        https://tracksidedigital.uk
  * Requires at least: 6.3
@@ -13,24 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TSC_VERSION', '1.3.0' );
+define( 'TSC_VERSION', '1.2.0' );
 define( 'TSC_URL', plugin_dir_url( __FILE__ ) );
-
-/**
- * Updates from GitHub releases (tracksidedigital/trackside-consent).
- * WordPress shows "Update available" when a newer release is published.
- * For a private repo, add to wp-config.php:  define( 'TSC_GITHUB_TOKEN', 'read-only token' );
- */
-require_once __DIR__ . '/vendor/plugin-update-checker/load-v6p0.php';
-$tsc_updates = \YahnisElsts\PluginUpdateChecker\v6p0\PucFactory::buildUpdateChecker(
-	'https://github.com/tracksidedigital/trackside-consent/',
-	__FILE__,
-	'trackside-consent'
-);
-$tsc_updates->getVcsApi()->enableReleaseAssets( '/trackside-consent\.zip$/i' );
-if ( defined( 'TSC_GITHUB_TOKEN' ) && TSC_GITHUB_TOKEN ) {
-	$tsc_updates->setAuthentication( TSC_GITHUB_TOKEN );
-}
 
 /**
  * Settings. Override any key per site in a code snippet:
