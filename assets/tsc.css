@@ -1,0 +1,76 @@
+/* Trackside Consent 1.2.0
+   Uses ACSS tokens where the site has them; em fallbacks keep it sane on sites without ACSS. */
+.tsc {
+	position: fixed;
+	z-index: 9999;
+	inset-inline: var(--space-s, 1em);
+	inset-block-end: var(--space-s, 1em);
+	margin-inline: auto;
+	max-inline-size: 52em;
+	min-block-size: 0;
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-xs, 0.75em) var(--space-s, 1em);
+	padding: var(--space-xs, 0.75em) var(--space-s, 1em);
+	background: var(--base-ultra-dark, #111418);
+	color: var(--base-ultra-light, #f5f4f0);
+	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	border-radius: var(--radius, 0.5em);
+	box-shadow: 0 1em 3em -1em rgba(0, 0, 0, 0.5);
+	font-size: var(--text-s, 0.9375rem);
+	line-height: 1.5;
+	text-align: start;
+}
+
+.tsc[hidden] {
+	display: none;
+}
+
+.tsc__text {
+	margin: 0;
+	flex: 1 1 30ch;
+}
+
+.tsc__text a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.tsc__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs, 0.5em);
+}
+
+/* Fallback button look. Zero specificity, so the site's ACSS button classes win. */
+:where(.tsc__btn) {
+	font: inherit;
+	cursor: pointer;
+	padding: 0.6em 1.4em;
+	border: 1px solid currentColor;
+	border-radius: var(--radius, 0.25em);
+	background: transparent;
+	color: inherit;
+}
+
+.tsc__btn:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tsc:not([hidden]) {
+		animation: tsc-in 0.3s ease-out;
+	}
+}
+
+@keyframes tsc-in {
+	from {
+		opacity: 0;
+		transform: translateY(1em);
+	}
+}
