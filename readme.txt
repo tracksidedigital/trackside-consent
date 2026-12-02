@@ -1,5 +1,5 @@
 === Trackside Consent ===
-Version: 1.3.0
+Version: 1.2.0
 
 Cookie banner + Google Consent Mode v2 for sites using Google Tag Manager.
 
@@ -37,13 +37,7 @@ Turn this off for a site with  $c['mailchimp'] = false;  in the tsc_config filte
 WooCommerce's sbjs_* cookies (how a visitor found the site) wait for Accept (on by default).
 Reject switches it off and removes the cookies. Turn off with  $c['order_attribution'] = false;
 
-== Updates ==
-New versions are published as GitHub releases on tracksidedigital/trackside-consent,
-with trackside-consent.zip attached. Sites on 1.3.0+ see them under Plugins / Dashboard > Updates.
-To release: bump Version + TSC_VERSION, add a changelog line, tag vX.Y.Z, attach the zip.
-
 == Changelog ==
-1.3.0  Updates from GitHub releases (Plugins screen shows new versions).
 1.2.0  Hold WooCommerce order attribution (sbjs_* cookies) until consent.
 1.1.0  Hold Mailchimp for WooCommerce cookies and its site script until consent.
 1.0.2  Previous release.
