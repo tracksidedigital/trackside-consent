@@ -1,4 +1,4 @@
-/* Trackside Consent 1.2.0 */
+/* Trackside Consent 1.3.1 */
 (function () {
 	var el = document.getElementById('tsc');
 	if (!el) return;
@@ -6,6 +6,7 @@
 	var name = el.getAttribute('data-cookie') || 'tsc_consent';
 	var days = parseInt(el.getAttribute('data-days'), 10) || 180;
 	var marketing = el.getAttribute('data-marketing') === '1';
+	var analyticsDefault = el.getAttribute('data-analytics-default') === '1';
 
 	window.dataLayer = window.dataLayer || [];
 	function gtag() { window.dataLayer.push(arguments); }
@@ -117,7 +118,7 @@
 			if (window.mailchimp_public_data) window.mailchimp_public_data.allowed_to_set_cookies = false;
 			clearMailchimpCookies();
 			orderAttribution(false);
-			if (previous === 'granted') clearGoogleCookies();
+			if (previous === 'granted' || analyticsDefault) clearGoogleCookies();
 		}
 		hide();
 	});

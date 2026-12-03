@@ -2,7 +2,8 @@
 /**
  * Plugin Name:       Trackside Consent
  * Description:       Lightweight cookie consent banner with Google Consent Mode v2. No settings screen; configure with the tsc_config filter.
- * Version:           1.2.0
+ * Version:           1.3.1
+ * Update URI:        https://github.com/tracksidedigital/trackside-consent
  * Author:            Trackside Digital Ltd
  * Author URI:        https://tracksidedigital.uk
  * Requires at least: 6.3
@@ -12,8 +13,24 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TSC_VERSION', '1.2.0' );
+define( 'TSC_VERSION', '1.3.1' );
 define( 'TSC_URL', plugin_dir_url( __FILE__ ) );
+
+/**
+ * Updates from GitHub releases (tracksidedigital/trackside-consent).
+ * WordPress shows "Update available" when a newer release is published.
+ * For a private repo, add to wp-config.php:  define( 'TSC_GITHUB_TOKEN', 'read-only token' );
+ */
+require_once __DIR__ . '/vendor/plugin-update-checker/load-v6p0.php';
+$tsc_updates = \YahnisElsts\PluginUpdateChecker\v6p0\PucFactory::buildUpdateChecker(
+	'https://github.com/tracksidedigital/trackside-consent/',
+	__FILE__,
+	'trackside-consent'
+);
+$tsc_updates->getVcsApi()->enableReleaseAssets( '/trackside-consent\.zip$/i' );
+if ( defined( 'TSC_GITHUB_TOKEN' ) && TSC_GITHUB_TOKEN ) {
+	$tsc_updates->setAuthentication( TSC_GITHUB_TOKEN );
+}
 
 /**
  * Settings. Override any key per site in a code snippet:
@@ -36,6 +53,7 @@ function tsc_config() {
 		'cookie_days'    => 180,
 		'policy_url'     => home_url( '/policies/privacy-policy/' ),
 		'marketing'      => false,
+		'analytics_default' => false, // true: analytics (GA, order attribution) run until the visitor clicks Reject. Marketing still waits for Accept.
 		'mailchimp'      => true, // hold back Mailchimp for WooCommerce cookies and tracking until Accept (only acts if that plugin is active)
 		'order_attribution' => true, // hold back WooCommerce order attribution (sbjs_* cookies) until Accept
 		'message'        => '',
@@ -53,6 +71,7 @@ function tsc_config() {
 	$config['cookie_name']    = '' !== $config['cookie_name'] ? $config['cookie_name'] : 'tsc_consent';
 	$config['cookie_days']    = min( 395, max( 1, absint( $config['cookie_days'] ) ) ); // ICO guidance: no more than 13 months.
 	$config['marketing']      = (bool) $config['marketing'];
+	$config['analytics_default'] = (bool) $config['analytics_default'];
 	$config['mailchimp']      = (bool) $config['mailchimp'];
 	$config['order_attribution'] = (bool) $config['order_attribution'];
 	$config['message']        = sanitize_text_field( (string) $config['message'] );
@@ -63,6 +82,9 @@ function tsc_config() {
 	$config['accept_classes'] = implode( ' ', array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $config['accept_classes'], -1, PREG_SPLIT_NO_EMPTY ) ) );
 	$config['reject_classes'] = implode( ' ', array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $config['reject_classes'], -1, PREG_SPLIT_NO_EMPTY ) ) );
 
+	if ( '' === $config['message'] && $config['analytics_default'] ) {
+		$config['message'] = __( 'We use analytics cookies to see which pages are useful. Click Reject to switch them off. Marketing cookies stay off unless you accept.', 'trackside-consent' );
+	}
 	if ( '' === $config['message'] ) {
 		$config['message'] = $config['marketing']
 			? __( 'We use analytics and advertising cookies to see which pages are useful and to measure our ads. They stay off unless you accept.', 'trackside-consent' )
@@ -89,12 +111,12 @@ add_action( 'wp_head', function () {
 
 	// Both values are passed through wp_json_encode, so nothing reaches the script unquoted.
 	$js = 'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
-		. '(function(n,mk){var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)")),'
-		. 'v=m&&m[1]==="granted"?"granted":"denied",a=mk?v:"denied";'
-		. 'gtag("consent","default",{analytics_storage:v,ad_storage:a,ad_user_data:a,ad_personalization:a,'
+		. '(function(n,mk,ad){var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)")),'
+		. 'v=m&&m[1]==="granted"?"granted":"denied",a=mk?v:"denied",an=ad&&!(m&&m[1]==="denied")?"granted":v;'
+		. 'gtag("consent","default",{analytics_storage:an,ad_storage:a,ad_user_data:a,ad_personalization:a,'
 		. 'functionality_storage:"granted",security_storage:"granted",wait_for_update:500});'
 		. 'gtag("set","ads_data_redaction",true);})('
-		. wp_json_encode( $c['cookie_name'] ) . ',' . wp_json_encode( $c['marketing'] ) . ');';
+		. wp_json_encode( $c['cookie_name'] ) . ',' . wp_json_encode( $c['marketing'] ) . ',' . wp_json_encode( $c['analytics_default'] ) . ');';
 
 	// Core helper, so sites with a Content Security Policy can add a nonce via the wp_inline_script_attributes filter.
 	wp_print_inline_script_tag( $js, array( 'id' => 'tsc-consent-default' ) );
@@ -112,7 +134,8 @@ add_action( 'wp_footer', function () {
 <div id="tsc" class="tsc" role="region" aria-label="<?php esc_attr_e( 'Cookie choices', 'trackside-consent' ); ?>" hidden
 	data-cookie="<?php echo esc_attr( $c['cookie_name'] ); ?>"
 	data-days="<?php echo (int) $c['cookie_days']; ?>"
-	data-marketing="<?php echo $c['marketing'] ? '1' : '0'; ?>">
+	data-marketing="<?php echo $c['marketing'] ? '1' : '0'; ?>"
+	data-analytics-default="<?php echo $c['analytics_default'] ? '1' : '0'; ?>">
 	<p class="tsc__text"><?php echo esc_html( $c['message'] ); ?> <a href="<?php echo esc_url( $c['policy_url'] ); ?>"><?php echo esc_html( $c['policy_label'] ); ?></a></p>
 	<div class="tsc__actions">
 		<button type="button" class="tsc__btn <?php echo esc_attr( $c['accept_classes'] ); ?>" data-tsc="granted"><?php echo esc_html( $c['accept_label'] ); ?></button>
@@ -217,10 +240,10 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( ! tsc_config()['order_attribution'] || ! wp_script_is( 'wc-order-attribution', 'enqueued' ) ) {
 		return;
 	}
-	$js = '(function(n){var w=window.wc_order_attribution;if(!w||!w.params)return;'
-		. 'var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));'
-		. 'w.params.allowTracking=!!(m&&m[1]==="granted")&&!!w.params.allowTracking;})('
-		. wp_json_encode( tsc_config()['cookie_name'] ) . ');';
+	$js = '(function(n,ad){var w=window.wc_order_attribution;if(!w||!w.params)return;'
+		. 'var m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)")),v=m?m[1]:"";'
+		. 'w.params.allowTracking=(v==="granted"||(ad&&v!=="denied"))&&!!w.params.allowTracking;})('
+		. wp_json_encode( tsc_config()['cookie_name'] ) . ',' . wp_json_encode( tsc_config()['analytics_default'] ) . ');';
 	wp_add_inline_script( 'wc-order-attribution', $js, 'before' );
 }, 99 );
 
