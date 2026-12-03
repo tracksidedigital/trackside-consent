@@ -1,4 +1,4 @@
-/* Trackside Consent 1.3.1 */
+/* Trackside Consent 1.3.2 */
 (function () {
 	var el = document.getElementById('tsc');
 	if (!el) return;

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Trackside Consent
  * Description:       Lightweight cookie consent banner with Google Consent Mode v2. No settings screen; configure with the tsc_config filter.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Update URI:        https://github.com/tracksidedigital/trackside-consent
  * Author:            Trackside Digital Ltd
  * Author URI:        https://tracksidedigital.uk
@@ -13,24 +13,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TSC_VERSION', '1.3.1' );
+define( 'TSC_VERSION', '1.3.2' );
 define( 'TSC_URL', plugin_dir_url( __FILE__ ) );
 
 /**
- * Updates from GitHub releases (tracksidedigital/trackside-consent).
- * WordPress shows "Update available" when a newer release is published.
- * For a private repo, add to wp-config.php:  define( 'TSC_GITHUB_TOKEN', 'read-only token' );
+ * Updates. WordPress shows "Update available" when update.json in the GitHub repo
+ * lists a newer version. That file is read from raw.githubusercontent.com, so there
+ * is no GitHub API rate limit and no token is needed on any site.
  */
 require_once __DIR__ . '/vendor/plugin-update-checker/load-v6p0.php';
-$tsc_updates = \YahnisElsts\PluginUpdateChecker\v6p0\PucFactory::buildUpdateChecker(
-	'https://github.com/tracksidedigital/trackside-consent/',
+\YahnisElsts\PluginUpdateChecker\v6p0\PucFactory::buildUpdateChecker(
+	'https://raw.githubusercontent.com/tracksidedigital/trackside-consent/main/update.json',
 	__FILE__,
 	'trackside-consent'
 );
-$tsc_updates->getVcsApi()->enableReleaseAssets( '/trackside-consent\.zip$/i' );
-if ( defined( 'TSC_GITHUB_TOKEN' ) && TSC_GITHUB_TOKEN ) {
-	$tsc_updates->setAuthentication( TSC_GITHUB_TOKEN );
-}
 
 /**
  * Settings. Override any key per site in a code snippet:

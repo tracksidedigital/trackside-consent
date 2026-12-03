@@ -1,5 +1,5 @@
 === Trackside Consent ===
-Version: 1.3.1
+Version: 1.3.2
 
 Cookie banner + Google Consent Mode v2 for sites using Google Tag Manager.
 
@@ -39,11 +39,13 @@ WooCommerce's sbjs_* cookies (how a visitor found the site) wait for Accept (on 
 Reject switches it off and removes the cookies. Turn off with  $c['order_attribution'] = false;
 
 == Updates ==
-New versions are published as GitHub releases on tracksidedigital/trackside-consent,
-with trackside-consent.zip attached. Sites on 1.3.0+ see them under Plugins / Dashboard > Updates.
-To release: bump Version + TSC_VERSION, add a changelog line, tag vX.Y.Z, attach the zip.
+Sites check update.json in tracksidedigital/trackside-consent (main branch).
+To release: bump Version + TSC_VERSION, add a changelog line, publish a GitHub release
+with tag X.Y.Z and trackside-consent.zip attached, then update version + download_url
+in update.json. Sites see it under Plugins (or click "Check for updates" on the plugin row).
 
 == Changelog ==
+1.3.2  Update checks read update.json (no GitHub API limits or tokens).
 1.3.1  New option analytics_default: analytics run until Reject; marketing still waits for Accept.
 1.3.0  Updates from GitHub releases (Plugins screen shows new versions).
 1.2.0  Hold WooCommerce order attribution (sbjs_* cookies) until consent.

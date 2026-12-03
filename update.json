@@ -1,0 +1,15 @@
+{
+  "name": "Trackside Consent",
+  "slug": "trackside-consent",
+  "version": "1.3.2",
+  "download_url": "https://github.com/tracksidedigital/trackside-consent/releases/download/1.3.2/trackside-consent.zip",
+  "homepage": "https://github.com/tracksidedigital/trackside-consent",
+  "requires": "6.3",
+  "requires_php": "7.4",
+  "tested": "6.9",
+  "author": "Trackside Digital Ltd",
+  "sections": {
+    "description": "Lightweight cookie consent banner with Google Consent Mode v2.",
+    "changelog": "<p><strong>1.3.2</strong> Update checks read update.json (no GitHub API limits or tokens).</p><p><strong>1.3.1</strong> New option analytics_default: analytics run until Reject; marketing still waits for Accept.</p>"
+  }
+}
